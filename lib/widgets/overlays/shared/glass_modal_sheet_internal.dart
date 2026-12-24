@@ -874,6 +874,9 @@ class GlassModalSheetScaffold extends StatelessWidget {
   /// Interaction mode (dismissible vs persistent). Default: [GlassSheetMode.dismissible].
   final GlassSheetMode mode;
 
+  /// Whether the user can drag the sheet. See [GlassModalSheet.enableDrag].
+  final bool enableDrag;
+
   /// Whether to show the iOS-style drag handle at the top. Default: true.
   final bool showDragIndicator;
 
@@ -974,6 +977,7 @@ class GlassModalSheetScaffold extends StatelessWidget {
     this.snapThreshold = 0.4,
     this.velocityThreshold = 700.0,
     this.fillTransition = GlassFillTransition.gradual,
+    this.enableDrag = true,
     this.showDragIndicator = true,
     this.dragIndicatorColor,
     this.dragIndicatorWidth = 36,
@@ -1055,6 +1059,7 @@ class GlassModalSheetScaffold extends StatelessWidget {
           snapThreshold: snapThreshold,
           velocityThreshold: velocityThreshold,
           fillTransition: fillTransition,
+          enableDrag: enableDrag,
           showDragIndicator: showDragIndicator,
           dragIndicatorColor: dragIndicatorColor,
           dragIndicatorWidth: dragIndicatorWidth,

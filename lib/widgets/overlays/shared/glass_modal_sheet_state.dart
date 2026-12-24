@@ -137,6 +137,13 @@ class _GlassModalSheetState extends State<GlassModalSheet>
       _contentMetrics = null;
     }
 
+    // A parent can lock the sheet while a pointer is still down.
+    if (oldWidget.enableDrag && !widget.enableDrag && _isDragging) {
+      _gestureArena.reset();
+      _frozenState = null;
+      _snapToState(_settledState);
+    }
+
     final oldGeometry = _geometry;
     _geometry = _buildGeometry();
 
@@ -331,7 +338,9 @@ class _GlassModalSheetState extends State<GlassModalSheet>
     // drag origin to the finger's current y, so scrolling sideways dragged
     // the sheet, and the re-anchoring could hold `dy` under the threshold
     // indefinitely, leaving the sheet unable to expand.
-    if (notification.metrics.axis != Axis.vertical) return false;
+    if (!widget.enableDrag || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
     if (notification is OverscrollNotification && notification.overscroll < 0) {
       if (_gestureArena.phase == GesturePhase.scrolling ||
           _gestureArena.phase == GesturePhase.idle) {
@@ -361,7 +370,7 @@ class _GlassModalSheetState extends State<GlassModalSheet>
         event.position.dy, event.position.dx, _currentPosition, event.kind);
 
     // If the touch is in the handle zone (top 44 pixels), immediately set phase.
-    if (event.localPosition.dy <= 44.0) {
+    if (widget.enableDrag && event.localPosition.dy <= 44.0) {
       _gestureArena.phase = GesturePhase.handleDrag;
     }
 
@@ -426,7 +435,7 @@ class _GlassModalSheetState extends State<GlassModalSheet>
   }
 
   void _onPointerMove(PointerMoveEvent event) {
-    if (_isInteractingWithChild) {
+    if (!widget.enableDrag || _isInteractingWithChild) {
       return;
     }
 
@@ -484,13 +493,16 @@ class _GlassModalSheetState extends State<GlassModalSheet>
     }
   }
 
+  bool get _isDragging =>
+      _gestureArena.phase == GesturePhase.contentDrag ||
+      _gestureArena.phase == GesturePhase.handleDrag;
+
   void _onPointerUp(PointerUpEvent event) {
     _isInteractingWithChild = false;
     _suppressScalingForSession = false;
     _saturationController.reverse();
 
-    final wasDragging = _gestureArena.phase == GesturePhase.contentDrag ||
-        _gestureArena.phase == GesturePhase.handleDrag;
+    final wasDragging = _isDragging;
     _gestureArena.reset();
     _frozenState = null;
 
@@ -582,6 +594,7 @@ class _GlassModalSheetState extends State<GlassModalSheet>
   /// scrolls, whereas [_expandProgress] stays 0 there to keep the glass look —
   /// which is exactly why the scroll gate needs its own signal.
   double get _contentScrollProgress {
+    if (!widget.enableDrag) return 1.0;
     final states = _geometry.orderedStates;
     // A sheet with only one rest state (e.g. the release fallback that adds
     // `half` when all detents are disabled) is always at its max — treat its

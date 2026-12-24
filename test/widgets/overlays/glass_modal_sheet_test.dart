@@ -116,6 +116,7 @@ void main() {
               builder: (context) => ElevatedButton(
                 onPressed: () => GlassModalSheet.show(
                   context: context,
+                  enableDrag: false,
                   builder: (context) => const Text('Modal Content'),
                 ),
                 child: const Text('Show'),
@@ -129,6 +130,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Modal Content'), findsOneWidget);
+      expect(
+          tester
+              .widget<GlassModalSheet>(find.byType(GlassModalSheet))
+              .enableDrag,
+          isFalse);
       final route = ModalRoute.of(tester.element(find.text('Modal Content')))!;
       expect(route.settings.name, isNull);
       expect(route.settings.arguments, isNull);
