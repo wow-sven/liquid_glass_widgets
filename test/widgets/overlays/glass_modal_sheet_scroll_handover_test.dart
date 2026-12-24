@@ -45,6 +45,7 @@ void main() {
       GlassSheetDetent.large,
     },
     GlassSheetState initialState = GlassSheetState.half,
+    bool enableDrag = true,
     bool ownController = false,
     bool withCarousel = false,
     ScrollController? contentController,
@@ -55,6 +56,7 @@ void main() {
         children: [
           GlassModalSheet(
             controller: controller,
+            enableDrag: enableDrag,
             detents: detents,
             initialState: initialState,
             onStateChanged: onStateChanged,
@@ -88,6 +90,53 @@ void main() {
       ),
     );
   }
+
+  testWidgets('disabled dragging keeps the handle fixed and content scrollable',
+      (tester) async {
+    final controller = GlassModalSheetController();
+    await tester
+        .pumpWidget(buildSheet(controller: controller, enableDrag: false));
+    await tester.pumpAndSettle();
+
+    final rest = controller.value;
+    final handle = await tester.startGesture(const Offset(400, 344));
+    await dragBy(tester, handle, 180);
+    expect(controller.value, rest);
+    await handle.up();
+    await tester.pumpAndSettle();
+
+    final content = await tester.startGesture(const Offset(400, 480));
+    await dragBy(tester, content, -120);
+    expect(contentPixels(tester), greaterThan(0));
+    await dragBy(tester, content, 200);
+    await content.up();
+    await tester.pumpAndSettle();
+    expect(controller.value, rest);
+
+    controller.snapToState(GlassSheetState.full);
+    await tester.pumpAndSettle();
+    expect(controller.value, greaterThan(rest));
+    expect(controller.currentState, GlassSheetState.full);
+  });
+
+  testWidgets('disabling drag mid-gesture returns to the last resting detent',
+      (tester) async {
+    final controller = GlassModalSheetController();
+    await tester.pumpWidget(buildSheet(controller: controller));
+    await tester.pumpAndSettle();
+    final rest = controller.value;
+    final gesture = await tester.startGesture(const Offset(400, 450));
+    await dragBy(tester, gesture, -160);
+    expect(controller.value, greaterThan(rest));
+
+    await tester
+        .pumpWidget(buildSheet(controller: controller, enableDrag: false));
+    await dragBy(tester, gesture, -60);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(controller.value, closeTo(rest, .001));
+    expect(controller.currentState, GlassSheetState.half);
+  });
 
   testWidgets('grows the sheet first, then scrolls content on the same drag',
       (tester) async {

@@ -1,5 +1,7 @@
 # Fork changes on 1.17.3
 
+- Add `enableDrag` to `GlassModalSheet`, `GlassModalSheet.show` and `GlassModalSheetScaffold`. Set it to false to keep the sheet at its current height while its content scrolls and the controller remains available.
+
 - Add `GlassNavigationObserver` to keep pinned headers paired with adjacent routes when mixing custom and platform transitions.
 
 - Let rounded cards draw their own edge shadow during horizontal transitions built by `GlassPageRoute` and `GlassPageTransitionsBuilder`. Square pages retain Flutter's Cupertino edge shadow.

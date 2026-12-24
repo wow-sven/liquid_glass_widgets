@@ -217,6 +217,11 @@ class GlassModalSheet extends StatefulWidget {
   /// `peek*` params ([peekSettings], [peekWidth], …).
   final Set<GlassSheetDetent> detents;
 
+  /// Whether the user can drag the sheet between detents or swipe it away.
+  /// When false, content can scroll at any height. Taps, controller commands
+  /// and [showDragIndicator] are independent of this setting.
+  final bool enableDrag;
+
   /// Whether a downward drag can dismiss the sheet. When false, a peek-less
   /// sheet rubber-bands at its lowest detent instead of closing on swipe-down
   /// (guarding against an accidental dismiss — the Apple Pay pattern); close
@@ -294,6 +299,7 @@ class GlassModalSheet extends StatefulWidget {
     this.mode = GlassSheetMode.dismissible,
     this.peekSize = 90.0,
     this.fillTransition = GlassFillTransition.instant,
+    this.enableDrag = true,
     this.showDragIndicator = true,
     this.dragIndicatorColor,
     this.dragIndicatorWidth = 36,
@@ -450,6 +456,7 @@ class GlassModalSheet extends StatefulWidget {
     double stretch = 0.5,
     GlassModalSheetController? controller,
     GlassFillTransition fillTransition = GlassFillTransition.instant,
+    bool enableDrag = true,
     bool showDragIndicator = true,
     Color? dragIndicatorColor,
     double dragIndicatorWidth = 36,
@@ -634,6 +641,7 @@ class GlassModalSheet extends StatefulWidget {
           fullSettings: fullSettings,
           stretch: stretch,
           fillTransition: fillTransition,
+          enableDrag: enableDrag,
           showDragIndicator: showDragIndicator,
           dragIndicatorColor: dragIndicatorColor,
           dragIndicatorWidth: dragIndicatorWidth,
